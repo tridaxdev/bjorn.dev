@@ -1,0 +1,40 @@
+---
+title: Perception and Cognition in Physical AI
+date: '2026-12-16'
+color: '#0F766E'
+hero: perception-and-cognition-in-physical-ai/hero.jpg
+summary: 'How physical AI systems turn incomplete sensor readings into spatial, temporal, and semantic representations they can use to plan and act.'
+keywords: 'physical AI, embodied AI, perception, cognition, multimodal sensing, sensor fusion, 3D perception, spatiotemporal modelling, affordances'
+---
+
+Before a robot can pick up a mug, it needs to know where the mug is, whether it is moving, and where it can grip it. A camera might reveal the handle, a depth sensor might estimate the distance to it, and a tactile sensor might confirm contact. Each sensor gives the robot a different piece of evidence about the same object.
+
+The perception and cognition module combines this evidence into a representation the system can use. It connects raw sensor measurements to the geometry, motion, and meaning of the scene, giving downstream models a basis for prediction, planning, and action.
+
+## What problem does this module solve?
+
+The physical world is continuous, dynamic, and only partially observable. Sensors turn physical signals into digital measurements, and each measurement captures a limited view of the world. An RGB camera has finite resolution, depth sensors and LiDAR can return missing or uncertain readings, and every sensor samples at a finite rate and introduces some measurement noise. A mug’s handle can also be hidden from every sensor at the current viewpoint.
+
+The module has to infer the parts of the environment’s state that matter for the task. For a grasp, that includes the mug’s position and orientation, which surfaces are reachable, and whether the mug is moving. Some of that information can come from the current measurements. Other details may have to be inferred from earlier observations or left uncertain until the robot can gather more evidence.
+
+Downstream models plan using those estimates. If the robot places the handle a few centimetres away from its actual position, the gripper can close on empty space even when the planner follows its instructions perfectly. Reliable action depends on the accuracy and consistency of the representation and on how well it communicates uncertainty.
+
+## The three stages of perception and cognition
+
+### Low-level perception
+
+Low-level perception acquires measurements from sensors such as RGB and infrared cameras, depth sensors, LiDAR, event cameras, force and tactile sensors, and proprioceptive sensors. These modalities capture complementary aspects of the world, including appearance, geometry, changes in brightness, temperature, contact, and the robot’s own physical state. For example, joint position measurements help the robot locate a camera mounted on its arm as it moves.
+
+### Mid-level perception
+
+Mid-level perception organises measurements into a spatially and temporally consistent representation. Sensor fusion can align camera and depth measurements so that a visible edge can be placed in 3D space. Observations from different viewpoints can reveal geometry that was previously occluded. Linking those observations over time adds a fourth dimension, allowing the system to track how objects move and how the scene changes.
+
+### High-level perception and cognition
+
+High-level perception connects the scene’s geometry and motion to objects, their physical properties and states, and the relationships between them. Recognising a mug is one part of that process. A robot that needs to lift it also has to estimate which surfaces it can grasp and whether another object blocks its approach. These possibilities for action are called *affordances*. They depend on the state of the scene and on what the robot can do.
+
+## Grounding decisions in sensor evidence
+
+Physical grounding ties the system’s interpretation to measurable evidence. A proposed grasp should correspond to an estimated contact region on the mug. If the handle is occluded and its position is uncertain, the robot can move to another viewpoint. When the gripper closes, force or tactile measurements can help it judge whether it has made contact before lifting.
+
+What matters in the representation changes with the task. Avoiding the mug may require a rough estimate of where it sits. Lifting it by the handle calls for finer geometry, a clear approach, and feedback about contact. The perception and cognition module gives the system the information it needs to decide how to act and when to look again.
